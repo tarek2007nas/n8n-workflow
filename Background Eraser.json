@@ -1,0 +1,189 @@
+{
+  "name": "Background Eraser",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.remove.bg/v1.0/removebg",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "NGmii7z7fApG9wwYmD6DbZtU"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "image_file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        400,
+        144
+      ],
+      "id": "3dd67e45-7634-4e94-b4bc-91234e958f09",
+      "name": "HTTP Request",
+      "alwaysOutputData": true,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1Yp3-IbdEMeX10IN5rAWGHBB4VO2DjFwV",
+          "mode": "list",
+          "cachedResultName": "background eraser project",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1Yp3-IbdEMeX10IN5rAWGHBB4VO2DjFwV"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        144
+      ],
+      "id": "a702aaf1-a44c-432e-9b8e-6617c19fab12",
+      "name": "Google Drive Trigger",
+      "retryOnFail": false,
+      "maxTries": 5,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "8dFKUk7Nv7YJBYIv",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{$json[\"id\"]}}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        176,
+        144
+      ],
+      "id": "515caebf-82a3-46f9-b6fa-3833700a4e22",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "8dFKUk7Nv7YJBYIv",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{$binary.data.fileName}}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "10H9YvCB-b4OMLG05VHUytz_i-lAzdk61",
+          "mode": "list",
+          "cachedResultName": "erased background photos",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/10H9YvCB-b4OMLG05VHUytz_i-lAzdk61"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        608,
+        144
+      ],
+      "id": "de42649a-5214-49c0-9f74-105c40c018df",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "8dFKUk7Nv7YJBYIv",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Damascus",
+    "callerPolicy": "workflowsFromSameOwner",
+    "timeSavedPerExecution": 2
+  },
+  "versionId": "e995a266-9920-4cd0-bc7d-056561be0537",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6db2ccd2029f68a7ed5833b216bd5c32e22f662b17a16867158eff0d9052b752"
+  },
+  "id": "p4laY3O1WoPz3h06",
+  "tags": []
+}
